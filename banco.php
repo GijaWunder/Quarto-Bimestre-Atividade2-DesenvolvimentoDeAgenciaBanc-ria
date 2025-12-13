@@ -27,7 +27,7 @@ function cadastrarCliente(&$clientes): bool{
 }
 
 
-function cadastrarConta(array $clientes): bool{
+function cadastrarConta(array &$clientes): bool{
 
     $cpf = readline("Informe seu CPF: \n");
 
@@ -53,11 +53,21 @@ function cadastrarConta(array $clientes): bool{
 
 
 
-function depositar(array &$clientes){
+function depositar(array &$clientes): bool{
 
     $cpf = readline("Informe seu CPF novamente: \n");
 
+     if(!isset($clientes[$cpf])){
+        print("CPF não encontrado! \n");
+        return false;
+    }
+
     $numConta = readline("Informe o número da sua conta: \n");
+
+    if(!isset($clientes[$cpf]['contas'][$numConta])){
+        print("Conta não encontrada! \n");
+        return false;
+    }
 
     $valorDeposito = (float) readline("Informe o valor do depósito: \n");
 
@@ -74,14 +84,25 @@ function depositar(array &$clientes){
 
     print "Depósito realizado com sucesso! \n";
     return true;
-    
 
 }
 
-function sacar(&$clientes){
+function sacar(&$clientes): bool{
 
     $cpf = readline("Informe o seu CPF: \n");
+
+    if(!isset($clientes[$cpf])){
+        print("CPF não encontrado! \n");
+        return false;
+    }
+
     $conta = readline("Informe o numero da sua conta: \n");
+
+    if(!isset($clientes[$cpf]['contas'][$conta])){
+        print("Conta não encontrada! \n");
+        return false;
+    }
+
     $valorSaque = readline("Informe o valor do saque: \n");
 
     if ( $clientes[$cpf]['contas'][$conta]['saldo'] >= $valorSaque) {
@@ -93,36 +114,74 @@ function sacar(&$clientes){
     print $clientes[$cpf]['contas'][$conta]['extrato'][] = "Saque de R$ $valorSaque em $dataHora\n";
 
     print "Saque realizado com sucesso! \n";
-
-    return $valorSaque;
-
-}
-
-function consultarSaldo(&$clientes){
-
-  //  $saldo = 
-
-    print("Você tem $saldo de saldo.");
+    return true;
 
 }
 
-function extrato(&$clientes){
 
-   // $saques =
-  //  $depositos = 
+function consultarSaldo(array &$clientes){
+   $cpf = readline("Informe o seu CPF: \n");
 
+    if(!isset($clientes[$cpf])){
+        print("CPF não encontrado! \n");
+        return false;
+    }
+
+    $numConta = readline("Informe o numero da sua conta: \n");
+
+    if(!isset($clientes[$cpf]['contas'][$numConta])){
+        print("Conta não encontrada! \n");
+        return false;
+    }
+
+
+    if (isset($clientes[$cpf]['contas'][$numConta]['saldo'])) {
+        $saldoAtual = $clientes[$cpf]['contas'][$numConta]['saldo'];
+        echo "Saldo atual da conta $numConta: R$ " . number_format($saldoAtual, 2, ',', '.') . "\n";
+    } else {
+        echo "Conta não encontrada!\n";
+    }
 }
+
+
+function extrato(array &$clientes){
+    $cpf = readline("Informe o seu CPF: \n");
+
+    if(!isset($clientes[$cpf])){
+        print("CPF não encontrado! \n");
+        return false;
+    }
+
+    $conta = readline("Informe o numero da sua conta: \n");
+
+    if(!isset($clientes[$cpf]['contas'][$conta])){
+        print("Conta não encontrada! \n");
+        return false;
+    }
+
+    if(isset($clientes[$cpf]['contas'][$conta]['extrato'])) {
+        echo "\nExtrato da conta $conta:\n";
+        foreach ($clientes[$cpf]['contas'][$conta]['extrato'] as $posicao) {
+            echo $posicao;
+        }
+    } else {
+        echo "Conta não encontrada!\n";
+    }
+
+    return true;
+}
+
 
 function menu(){
-    print("\n ********** MEU BANCO EM PHP ********** \n");
-    print("1 - Cadastrar Cliente \n");
-    print("2 - Cadastrar Conta \n");
-    print("3 - Depositar \n");
-    print("4 - Sacar \n");
-    print("5 - Consultar Saldo \n"); //fazer 
-    print("6 - Consultar Extrato \n");//fazer
-    //vai ter mais um
-    print("7 - Sair \n");
+    print("\n*********** MEU BANCO EM PHP ***********\n");
+    print("| 1 - Cadastrar Cliente                |\n");
+    print("| 2 - Cadastrar Conta                  |\n");
+    print("| 3 - Depositar                        |\n");
+    print("| 4 - Sacar                            |\n");
+    print("| 5 - Consultar Saldo                  |\n");
+    print("| 6 - Consultar Extrato                |\n");
+    print("| 7 - Sair                             |\n");
+    print("****************************************\n");
 
     print("Escolha uma opção: \n");
 
@@ -153,6 +212,11 @@ while(true){
 
         case '5':
             consultarSaldo($clientes);
+            break;
+
+        case '6':
+            extrato($clientes);
+            break;
 
         case '7':
             print('Obrigado por usar nosso banco!');
